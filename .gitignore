@@ -14,3 +14,6 @@ frontend/dist/
 
 .DS_Store
 .vscode/
+
+# Ainult kohalik dokumentatsioon
+README.md
