@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --color-brand-50: #faf5ee;
+  --color-brand-100: #f1e4d0;
+  --color-brand-500: #a8742f;
+  --color-brand-600: #8a5a24;
+  --color-brand-700: #6f4820;
+  --color-pos: #006c10;
+  --color-pos-dark: #53c556;
+  --color-neg: #c62f30;
+  --color-neg-dark: #f07070;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  @apply bg-neutral-50 text-neutral-900 dark:bg-[#0e0e0f] dark:text-neutral-100;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="number"]::-webkit-inner-spin-button {
+  opacity: 0.4;
+}
+
+/* Plotly modebar on vaikimisi liiga silmatorkav */
+.js-plotly-plot .modebar {
+  opacity: 0.35;
+}
+.js-plotly-plot:hover .modebar {
+  opacity: 1;
+}
