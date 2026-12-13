@@ -7,9 +7,8 @@ export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) || '
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
-  let res: Response
-  try {
-    res = await fetch(API_URL + path, {
+  const doFetch = () =>
+    fetch(API_URL + path, {
       method: opts.method ?? (opts.body ? 'POST' : 'GET'),
       headers: {
         'Content-Type': 'application/json',
@@ -17,8 +16,19 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
       },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     })
-  } catch {
-    throw new Error('Arvutusserveriga ei saa ühendust. Kas backend töötab?')
+  // Tasuta server (Render) jääb jõudeolekus magama ja ärkab kuni ~60 s.
+  // Proovime seni uuesti, kuni server vastab.
+  let res: Response | null = null
+  const started = Date.now()
+  while (!res) {
+    try {
+      const r = await doFetch()
+      if ((r.status === 502 || r.status === 503) && Date.now() - started < 90_000) throw new Error('ärkab')
+      res = r
+    } catch {
+      if (Date.now() - started > 90_000) throw new Error('Arvutusserveriga ei saa ühendust. Proovi mõne aja pärast uuesti.')
+      await new Promise((ok) => setTimeout(ok, 3000))
+    }
   }
   if (!res.ok) {
     let msg = `Viga ${res.status}`

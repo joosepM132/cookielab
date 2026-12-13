@@ -7,7 +7,9 @@ from .routers import company, electricity, simulation
 app = FastAPI(title="CookieLab API", version="1.0.0",
               description="Monte Carlo riskianalüüs, optimeerimine ja statistika väikeettevõtetele.")
 
-app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
+# Lubatud on CORS_ORIGINS ja selle projekti Verceli eelvaate-aadressid (cookielab-*.vercel.app)
+app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS,
+                   allow_origin_regex=r"https://cookielab[a-z0-9-]*\.vercel\.app", allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
 app.include_router(simulation.router)
